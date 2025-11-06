@@ -12,6 +12,16 @@
 /out/
 /bin/
 
+# Gradle
+.gradle/
+gradle-app.setting
+gradle-local.properties
+!gradle-wrapper.jar
+
+# Maven
+dependency-reduced-pom.xml
+release.properties
+
 # IDEs
 .classpath
 .project
