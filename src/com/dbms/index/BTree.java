@@ -154,6 +154,35 @@ public class BTree {
         return result;
     }
 
+    // TREE MAINTENANCE OPS
+
+    /**
+     * Gets the height of the B-Tree.
+     *
+     * @return the height of the tree
+     */
+    public int getHeight() {
+        return getHeightHelper(root);
+    }
+
+    /**
+     * Gets the total number of nodes in the B-Tree.
+     *
+     * @return the number of nodes in the tree
+     */
+    public int getNodeCount() {
+        return getNodeCountHelper(root);
+    }
+
+    /**
+     * Validates the B-Tree structure and properties.
+     *
+     * @return true if the tree is valid, false otherwise
+     */
+    public boolean isValid() {
+        return isValidHelper(root, null, null);
+    }
+
     // INTERNAL OPS
     /**
      * Inserts a key into a non-full node.
