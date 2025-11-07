@@ -294,12 +294,19 @@ public class ConsoleUI {
     /**
      * Handles database creation.
      */
-    private void handleCreateDatabase() {
+    private void handleCreateDatabase(String command) {
         if (!validateUserLoggedIn())
             return;
 
-        String dbName = readUserInput("Enter database name: ");
-        if (dbName == null || dbName.trim().isEmpty()) {
+        // Parse database name from command: "CREATE DATABASE <name>"
+        String[] parts = command.split("\\s+", 3);
+        if (parts.length < 3) {
+            printError("Invalid syntax. Usage: CREATE DATABASE <name>");
+            return;
+        }
+
+        String dbName = parts[2].trim();
+        if (dbName.isEmpty()) {
             printError("Database name cannot be empty.");
             return;
         }
@@ -321,12 +328,19 @@ public class ConsoleUI {
     /**
      * Handles database selection.
      */
-    private void handleUseDatabase() {
+    private void handleUseDatabase(String command) {
         if (!validateUserLoggedIn())
             return;
 
-        String dbName = readUserInput("Enter database name: ");
-        if (dbName == null || dbName.trim().isEmpty()) {
+        // Parse database name from command: "USE <name>"
+        String[] parts = command.split("\\s+", 2);
+        if (parts.length < 2) {
+            printError("Invalid syntax. Usage: USE <database_name>");
+            return;
+        }
+
+        String dbName = parts[1].trim();
+        if (dbName.isEmpty()) {
             printError("Database name cannot be empty.");
             return;
         }
@@ -372,19 +386,17 @@ public class ConsoleUI {
     /**
      * Handles table creation.
      */
-    private void handleCreateTable() {
+    private void handleCreateTable(String command) {
         if (!validateDatabaseSelected())
             return;
 
-        printMessage("Enter CREATE TABLE statement:");
-        String createStatement = readUserInput();
-
-        if (createStatement == null || createStatement.trim().isEmpty()) {
+        // The command is the full CREATE TABLE statement
+        if (command.trim().isEmpty()) {
             printError("CREATE TABLE statement cannot be empty.");
             return;
         }
 
-        processQuery(createStatement);
+        processQuery(command);
     }
 
     /**
@@ -414,12 +426,19 @@ public class ConsoleUI {
     /**
      * Handles table description.
      */
-    private void handleDescribeTable() {
+    private void handleDescribeTable(String command) {
         if (!validateDatabaseSelected())
             return;
 
-        String tableName = readUserInput("Enter table name: ");
-        if (tableName == null || tableName.trim().isEmpty()) {
+        // Parse table name from command: "DESCRIBE <table_name>"
+        String[] parts = command.split("\\s+", 2);
+        if (parts.length < 2) {
+            printError("Invalid syntax. Usage: DESCRIBE <table_name>");
+            return;
+        }
+
+        String tableName = parts[1].trim();
+        if (tableName.isEmpty()) {
             printError("Table name cannot be empty.");
             return;
         }
@@ -813,17 +832,17 @@ public class ConsoleUI {
      */
     private void executeDatabaseCommand(String command, String fullInput) {
         if (command.startsWith("CREATE DATABASE")) {
-            handleCreateDatabase();
+            handleCreateDatabase(command);
         } else if (command.startsWith("USE ")) {
-            handleUseDatabase();
+            handleUseDatabase(command);
         } else if (command.equals("SHOW DATABASES")) {
             handleShowDatabases();
         } else if (command.startsWith("CREATE TABLE")) {
-            handleCreateTable();
+            handleCreateTable(command);
         } else if (command.equals("SHOW TABLES")) {
             handleShowTables();
         } else if (command.startsWith("DESCRIBE ")) {
-            handleDescribeTable();
+            handleDescribeTable(command);
         }
     }
 

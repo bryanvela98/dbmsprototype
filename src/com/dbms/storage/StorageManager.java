@@ -386,12 +386,12 @@ public class StorageManager implements IStorageProvider {
             for (Field field : fields) {
                 // Skip static, final, or transient fields
                 int modifiers = field.getModifiers();
-                if (java.lang.reflect.Modifier.isStatic(modifiers) || 
-                    java.lang.reflect.Modifier.isFinal(modifiers) ||
-                    java.lang.reflect.Modifier.isTransient(modifiers)) {
+                if (java.lang.reflect.Modifier.isStatic(modifiers) ||
+                        java.lang.reflect.Modifier.isFinal(modifiers) ||
+                        java.lang.reflect.Modifier.isTransient(modifiers)) {
                     continue;
                 }
-                
+
                 field.setAccessible(true);
                 Object value = field.get(obj);
                 String serializedValue = serializeObject(value);
@@ -427,15 +427,15 @@ public class StorageManager implements IStorageProvider {
 
                         try {
                             Field field = type.getDeclaredField(fieldName);
-                            
+
                             // Skip static, final, or transient fields
                             int modifiers = field.getModifiers();
-                            if (java.lang.reflect.Modifier.isStatic(modifiers) || 
-                                java.lang.reflect.Modifier.isFinal(modifiers) ||
-                                java.lang.reflect.Modifier.isTransient(modifiers)) {
+                            if (java.lang.reflect.Modifier.isStatic(modifiers) ||
+                                    java.lang.reflect.Modifier.isFinal(modifiers) ||
+                                    java.lang.reflect.Modifier.isTransient(modifiers)) {
                                 continue;
                             }
-                            
+
                             field.setAccessible(true);
                             Object deserializedValue = deserializeObject(fieldValue, field.getType());
                             field.set(instance, deserializedValue);
