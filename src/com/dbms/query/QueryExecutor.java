@@ -1,9 +1,9 @@
 package com.dbms.query;
 
-import com.dbms.storage.IStorageProvider;
+import com.dbms.model.Column;
 import com.dbms.model.Database;
 import com.dbms.model.Table;
-import com.dbms.model.Column;
+import com.dbms.storage.IStorageProvider;
 import java.util.*;
 
 /**
@@ -96,25 +96,28 @@ public class QueryExecutor {
 
         try {
             String tableName = query.getTableName();
-            List<ColumnDefinition> columnDefs = query.getColumns();
+            var columnDefs = query.getColumns();
 
             // Convert ColumnDefinitions to Columns
             List<Column> columns = new ArrayList<>();
-            for (ColumnDefinition colDef : columnDefs) {
+            for (var colDef : columnDefs) {
                 Column column = new Column();
-                column.setColumnName(colDef.getColumnName());
+                column.setColumnName(colDef.getName());
                 column.setDataType(colDef.getDataType());
                 column.setPrimaryKey(colDef.isPrimaryKey());
                 column.setNotNull(colDef.isNotNull());
-                column.setDefaultValue(colDef.getDefaultValue());
-                if (colDef.getMaxLength() != null) {
+                column.setDefaultValue(null); // CreateTableQuery.ColumnDefinition doesn't have getDefaultValue()
+                if (colDef.getMaxLength() > 0) {
                     column.setMaxLength(colDef.getMaxLength());
                 }
                 columns.add(column);
             }
 
             // Create and save table
-            Table table = new Table(tableName, columns);
+            Table table = new Table(tableName);
+            for (Column column : columns) {
+                table.addColumn(column);
+            }
             String tableKey = currentDatabase + "_" + tableName;
             boolean saved = storageProvider.save(tableKey, table);
 
@@ -314,7 +317,7 @@ public class QueryExecutor {
 
             for (Database db : databases) {
                 Map<String, Object> row = new HashMap<>();
-                row.put("Database", db.getName());
+                row.put("Database", db.getDatabaseName());
                 resultData.add(row);
             }
 
@@ -373,7 +376,10 @@ public class QueryExecutor {
      */
     private List<Map<String, Object>> loadTableData(String tableKey) {
         try {
-            return storageProvider.loadAll(tableKey + "_row_*", Map.class);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> data = (List<Map<String, Object>>) (List<?>) storageProvider
+                    .loadAll(tableKey + "_row_*", Map.class);
+            return data;
         } catch (Exception e) {
             return new ArrayList<>();
         }
