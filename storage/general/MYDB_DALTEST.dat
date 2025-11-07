@@ -1,0 +1,1 @@
+tableName|DALTEST~columns|columnName|ID~dataType|INTEGER~isPrimaryKey|true~isNotNull|false~isUnique|true~defaultValue|~maxLength|0~columnName|NAME~dataType|VARCHAR~isPrimaryKey|false~isNotNull|false~isUnique|false~defaultValue|~maxLength|50~primaryKeyColumn|~recordCount|0~createdDate|DATE:1762487821736

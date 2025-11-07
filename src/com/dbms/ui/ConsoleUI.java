@@ -200,6 +200,9 @@ public class ConsoleUI {
             this.currentDatabaseName = null;
             this.isLoggedIn = false;
 
+            // Clear database context in query executor
+            queryExecutor.setCurrentDatabase(null);
+
             printSuccess("Logout successful.");
 
         } catch (Exception e) {
@@ -349,6 +352,8 @@ public class ConsoleUI {
             boolean success = controller.selectDatabase(dbName, currentUserId);
             if (success) {
                 this.currentDatabaseName = dbName;
+                // Set the current database in the query executor
+                queryExecutor.setCurrentDatabase(dbName);
                 updatePrompt();
                 printSuccess("Now using database '" + dbName + "'.");
             } else {
@@ -393,6 +398,15 @@ public class ConsoleUI {
         // The command is the full CREATE TABLE statement
         if (command.trim().isEmpty()) {
             printError("CREATE TABLE statement cannot be empty.");
+            return;
+        }
+
+        // Check if it's a complete CREATE TABLE statement
+        if (!command.contains("(") || !command.contains(")")) {
+            printError("Invalid CREATE TABLE syntax.");
+            printMessage("Usage: CREATE TABLE <table_name> (<column_definitions>)");
+            printMessage("Example: CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(50), email STRING)");
+            printMessage("Supported data types: INTEGER, INT, VARCHAR(n), STRING, FLOAT, DATE, BOOLEAN");
             return;
         }
 

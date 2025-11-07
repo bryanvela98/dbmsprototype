@@ -14,7 +14,7 @@ public class CreateTableQuery extends ParsedQuery {
     private String primaryKey;
 
     /**
-     * Constructor 
+     * Constructor
      *
      * @param originalQuery the original CREATE TABLE query string
      */
@@ -282,7 +282,9 @@ public class CreateTableQuery extends ParsedQuery {
 
         String type = dataType.toUpperCase();
         return type.equals("INTEGER") || type.equals("VARCHAR") ||
-                type.equals("FLOAT") || type.equals("DATE");
+                type.equals("FLOAT") || type.equals("DATE") ||
+                type.equals("BOOLEAN") || type.equals("INT") ||
+                type.equals("STRING") || type.equals("TEXT");
     }
 
     @Override

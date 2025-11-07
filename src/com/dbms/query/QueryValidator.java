@@ -485,7 +485,7 @@ public class QueryValidator {
         }
 
         String upperType = dataType.toUpperCase();
-        return Arrays.asList("INTEGER", "VARCHAR", "FLOAT", "DATE", "BOOLEAN", "INT", "STRING")
+        return Arrays.asList("INTEGER", "VARCHAR", "FLOAT", "DATE", "BOOLEAN", "INT", "STRING", "TEXT")
                 .contains(upperType);
     }
 
@@ -570,6 +570,7 @@ public class QueryValidator {
                         (value instanceof String && isFloat((String) value));
             case "VARCHAR":
             case "STRING":
+            case "TEXT":
                 return true; // Any value can be converted to string
             case "DATE":
                 return value instanceof Date ||
