@@ -33,13 +33,12 @@ public class AuditLogger {
      *
      * @param userId     the user ID
      * @param successful whether the login was successful
-     * @param ipAddress  the IP address of the attempt
      */
-    public void logLoginAttempt(String userId, boolean successful, String ipAddress) {
+    public void logLoginAttempt(String userId, boolean successful) {
         SecurityEventType eventType = successful ? SecurityEventType.LOGIN_SUCCESS : SecurityEventType.LOGIN_FAILED;
-        String details = "Login attempt from IP: " + ipAddress;
+        String details = successful ? "Login successful" : "Login failed";
 
-        AuditLogEntry entry = new AuditLogEntry(userId, eventType, successful, ipAddress, details);
+        AuditLogEntry entry = new AuditLogEntry(userId, eventType, successful, details);
         saveLogEntry(entry);
     }
 
@@ -52,7 +51,7 @@ public class AuditLogger {
     public void logPasswordReset(String userId, boolean successful) {
         String details = successful ? "Password reset completed" : "Password reset failed";
 
-        AuditLogEntry entry = new AuditLogEntry(userId, SecurityEventType.PASSWORD_RESET, successful, null, details);
+        AuditLogEntry entry = new AuditLogEntry(userId, SecurityEventType.PASSWORD_RESET, successful, details);
         saveLogEntry(entry);
     }
 
@@ -64,7 +63,7 @@ public class AuditLogger {
     public void logAccountLockout(String userId) {
         String details = "Account locked due to failed login attempts";
 
-        AuditLogEntry entry = new AuditLogEntry(userId, SecurityEventType.ACCOUNT_LOCKED, true, null, details);
+        AuditLogEntry entry = new AuditLogEntry(userId, SecurityEventType.ACCOUNT_LOCKED, true, details);
         saveLogEntry(entry);
     }
 
@@ -76,7 +75,7 @@ public class AuditLogger {
      * @param details   additional details about the event
      */
     public void logSecurityEvent(String userId, SecurityEventType eventType, String details) {
-        AuditLogEntry entry = new AuditLogEntry(userId, eventType, true, null, details);
+        AuditLogEntry entry = new AuditLogEntry(userId, eventType, true, details);
         saveLogEntry(entry);
     }
 
@@ -90,7 +89,7 @@ public class AuditLogger {
     public void logQueryExecution(String userId, String query, boolean successful) {
         String details = "Query: " + (query.length() > 100 ? query.substring(0, 100) + "..." : query);
 
-        AuditLogEntry entry = new AuditLogEntry(userId, SecurityEventType.QUERY_EXECUTED, successful, null, details);
+        AuditLogEntry entry = new AuditLogEntry(userId, SecurityEventType.QUERY_EXECUTED, successful, details);
         saveLogEntry(entry);
     }
 
@@ -367,7 +366,6 @@ public class AuditLogger {
         private String userId;
         private SecurityEventType eventType;
         private boolean successful;
-        private String ipAddress;
         private String details;
 
         /**
@@ -376,16 +374,13 @@ public class AuditLogger {
          * @param userId     the user ID
          * @param eventType  the event type
          * @param successful whether the event was successful
-         * @param ipAddress  the IP address (can be null)
          * @param details    additional details
          */
-        public AuditLogEntry(String userId, SecurityEventType eventType, boolean successful, String ipAddress,
-                String details) {
+        public AuditLogEntry(String userId, SecurityEventType eventType, boolean successful, String details) {
             this.timestamp = new Date();
             this.userId = userId;
             this.eventType = eventType;
             this.successful = successful;
-            this.ipAddress = ipAddress;
             this.details = details;
         }
 
@@ -409,7 +404,6 @@ public class AuditLogger {
             json.append("\"userId\":\"").append(userId != null ? userId : "").append("\",");
             json.append("\"eventType\":\"").append(eventType != null ? eventType.toString() : "").append("\",");
             json.append("\"successful\":").append(successful).append(",");
-            json.append("\"ipAddress\":\"").append(ipAddress != null ? ipAddress : "").append("\",");
             json.append("\"details\":\"").append(details != null ? details.replace("\"", "\\\"") : "").append("\"");
             json.append("}");
             return json.toString();
@@ -426,7 +420,6 @@ public class AuditLogger {
             csv.append(userId != null ? userId : "").append(",");
             csv.append(eventType != null ? eventType.toString() : "").append(",");
             csv.append(successful).append(",");
-            csv.append(ipAddress != null ? ipAddress : "").append(",");
             csv.append("\"").append(details != null ? details.replace("\"", "\"\"") : "").append("\"");
             return csv.toString();
         }
@@ -457,15 +450,14 @@ public class AuditLogger {
          */
         public static AuditLogEntry fromCSV(String csv) {
             try {
-                String[] parts = csv.split(",", 6);
-                if (parts.length >= 6) {
+                String[] parts = csv.split(",", 5);
+                if (parts.length >= 5) {
                     AuditLogEntry entry = new AuditLogEntry();
                     entry.setTimestamp(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(parts[0]));
                     entry.setUserId(parts[1]);
                     entry.setEventType(SecurityEventType.valueOf(parts[2]));
                     entry.setSuccessful(Boolean.parseBoolean(parts[3]));
-                    entry.setIpAddress(parts[4]);
-                    entry.setDetails(parts[5].replaceAll("^\"|\"$", "").replace("\"\"", "\""));
+                    entry.setDetails(parts[4].replaceAll("^\"|\"$", "").replace("\"\"", "\""));
                     return entry;
                 }
             } catch (Exception e) {
@@ -508,14 +500,6 @@ public class AuditLogger {
             this.successful = successful;
         }
 
-        public String getIpAddress() {
-            return ipAddress;
-        }
-
-        public void setIpAddress(String ipAddress) {
-            this.ipAddress = ipAddress;
-        }
-
         public String getDetails() {
             return details;
         }
@@ -531,7 +515,6 @@ public class AuditLogger {
                     ", userId='" + userId + '\'' +
                     ", eventType=" + eventType +
                     ", successful=" + successful +
-                    ", ipAddress='" + ipAddress + '\'' +
                     ", details='" + details + '\'' +
                     '}';
         }
