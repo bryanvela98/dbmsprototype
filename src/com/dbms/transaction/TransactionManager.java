@@ -20,7 +20,7 @@ public class TransactionManager {
     private final Map<String, Transaction> allTransactions; // transactionId -> Transaction
     private final IStorageProvider storageProvider;
     private IndexManager indexManager;
-    private LockManager lockManager; // Will be implemented in concurrency step
+    private LockManager lockManager; 
     private final String transactionLogPath;
 
     // Singleton pattern
