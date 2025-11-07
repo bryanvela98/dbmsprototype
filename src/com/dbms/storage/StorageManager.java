@@ -384,6 +384,14 @@ public class StorageManager implements IStorageProvider {
             List<String> fieldValues = new ArrayList<>();
 
             for (Field field : fields) {
+                // Skip static, final, or transient fields
+                int modifiers = field.getModifiers();
+                if (java.lang.reflect.Modifier.isStatic(modifiers) || 
+                    java.lang.reflect.Modifier.isFinal(modifiers) ||
+                    java.lang.reflect.Modifier.isTransient(modifiers)) {
+                    continue;
+                }
+                
                 field.setAccessible(true);
                 Object value = field.get(obj);
                 String serializedValue = serializeObject(value);
@@ -417,11 +425,24 @@ public class StorageManager implements IStorageProvider {
                         String fieldName = fileHandler.unescapeSpecialChars(nameValue[0].trim());
                         String fieldValue = nameValue[1].trim();
 
-                        Field field = type.getDeclaredField(fieldName);
-                        field.setAccessible(true);
-
-                        Object deserializedValue = deserializeObject(fieldValue, field.getType());
-                        field.set(instance, deserializedValue);
+                        try {
+                            Field field = type.getDeclaredField(fieldName);
+                            
+                            // Skip static, final, or transient fields
+                            int modifiers = field.getModifiers();
+                            if (java.lang.reflect.Modifier.isStatic(modifiers) || 
+                                java.lang.reflect.Modifier.isFinal(modifiers) ||
+                                java.lang.reflect.Modifier.isTransient(modifiers)) {
+                                continue;
+                            }
+                            
+                            field.setAccessible(true);
+                            Object deserializedValue = deserializeObject(fieldValue, field.getType());
+                            field.set(instance, deserializedValue);
+                        } catch (NoSuchFieldException e) {
+                            // Skip fields that no longer exist in the class definition
+                            System.err.println("Skipping field that no longer exists: " + fieldName);
+                        }
                     }
                 }
             }
