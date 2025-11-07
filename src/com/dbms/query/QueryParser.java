@@ -38,7 +38,7 @@ public class QueryParser {
         DATA_TYPE_ALIASES.put("STRING", "VARCHAR");
     }
 
-    // Main parsing methods
+    // MAIN PARSING METHODS
 
     /**
      * Parses a SQL query string into a specific ParsedQuery object.
