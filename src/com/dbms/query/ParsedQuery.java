@@ -15,7 +15,7 @@ public abstract class ParsedQuery {
     // Constructor
 
     /**
-     * Constructor for ParsedQuery.
+     * Constructor 
      *
      * @param queryType     the type of query
      * @param originalQuery the original query string

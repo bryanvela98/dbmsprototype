@@ -17,7 +17,7 @@ public class QueryExecutor {
     private String currentDatabase;
 
     /**
-     * Constructor for QueryExecutor.
+     * Constructor
      *
      * @param storageProvider the storage provider for data persistence
      */
@@ -366,7 +366,7 @@ public class QueryExecutor {
         }
     }
 
-    // Helper methods
+    // HELPER METHODS
 
     /**
      * Loads all data for a table.

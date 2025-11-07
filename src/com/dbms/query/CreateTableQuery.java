@@ -14,7 +14,7 @@ public class CreateTableQuery extends ParsedQuery {
     private String primaryKey;
 
     /**
-     * Constructor for CreateTableQuery.
+     * Constructor 
      *
      * @param originalQuery the original CREATE TABLE query string
      */

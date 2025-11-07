@@ -11,7 +11,7 @@ public class DeleteQuery extends ParsedQuery {
     private String whereClause;
 
     /**
-     * Constructor for DeleteQuery.
+     * Constructor
      *
      * @param originalQuery the original DELETE query string
      */

@@ -15,7 +15,7 @@ public class ColumnDefinition {
     private Integer maxLength;
 
     /**
-     * Constructor for ColumnDefinition.
+     * Constructor
      *
      * @param name     the column name
      * @param dataType the data type

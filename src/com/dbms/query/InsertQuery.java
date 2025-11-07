@@ -14,7 +14,7 @@ public class InsertQuery extends ParsedQuery {
     private List<Object> values;
 
     /**
-     * Constructor for InsertQuery.
+     * Constructor
      *
      * @param originalQuery the original INSERT query string
      */
