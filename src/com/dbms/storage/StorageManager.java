@@ -52,7 +52,7 @@ public class StorageManager implements IStorageProvider {
             return false;
         }
     }
-    
+
     @Override
     public <T> T load(String key, Class<T> type) {
         if (key == null || type == null) {
@@ -125,7 +125,7 @@ public class StorageManager implements IStorageProvider {
 
         return allSuccessful;
     }
-    
+
     @Override
     public <T> List<T> loadAll(String pattern, Class<T> type) {
         List<T> results = new ArrayList<>();
@@ -190,7 +190,6 @@ public class StorageManager implements IStorageProvider {
         }
     }
 
-
     // INTERNAL METHODS
 
     /**
@@ -206,18 +205,51 @@ public class StorageManager implements IStorageProvider {
 
         String filePath;
 
+        // User-related data
         if (key.equals("users")) {
             filePath = baseDirectory + "users/users.dat";
-        } else if (key.equals("database_metadata")) {
+        } else if (key.startsWith("user_")) {
+            String userId = key.substring("user_".length());
+            filePath = baseDirectory + "users/" + userId + ".dat";
+        }
+        // Database-related data
+        else if (key.equals("database_metadata")) {
             filePath = baseDirectory + "database/metadata.dat";
+        } else if (key.startsWith("databases/")) {
+            // Handle database files like "databases/mydb"
+            String dbName = key.substring("databases/".length());
+            filePath = baseDirectory + "database/" + dbName + ".dat";
         } else if (key.startsWith("table_schema_")) {
             String tableName = key.substring("table_schema_".length());
             filePath = baseDirectory + "database/tables/" + tableName + "_schema.dat";
         } else if (key.startsWith("table_data_")) {
             String tableName = key.substring("table_data_".length());
             filePath = baseDirectory + "database/tables/" + tableName + "_data.dat";
-        } else {
-            // Generic mapping for other keys
+        }
+        // Audit logs
+        else if (key.startsWith("audit_")) {
+            String logId = key.substring("audit_".length());
+            filePath = baseDirectory + "logs/audit/" + logId + ".dat";
+        }
+        // Security-related files
+        else if (key.startsWith("security_") || key.startsWith("session_")) {
+            filePath = baseDirectory + "security/" + key.replaceAll("[^a-zA-Z0-9_-]", "_") + ".dat";
+        }
+        // Transaction logs
+        else if (key.startsWith("transaction_") || key.startsWith("tx_")) {
+            filePath = baseDirectory + "logs/transactions/" + key.replaceAll("[^a-zA-Z0-9_-]", "_") + ".dat";
+        }
+        // Index files
+        else if (key.startsWith("index_")) {
+            String indexName = key.substring("index_".length());
+            filePath = baseDirectory + "indexes/" + indexName + ".dat";
+        }
+        // Configuration files
+        else if (key.startsWith("config_") || key.equals("system_config")) {
+            filePath = baseDirectory + "config/" + key.replaceAll("[^a-zA-Z0-9_-]", "_") + ".dat";
+        }
+        // Default fallback for unrecognized keys
+        else {
             filePath = baseDirectory + "general/" + key.replaceAll("[^a-zA-Z0-9_-]", "_") + ".dat";
         }
 
@@ -241,6 +273,10 @@ public class StorageManager implements IStorageProvider {
                 return fileHandler.escapeSpecialChars((String) data);
             } else if (data instanceof Number || data instanceof Boolean) {
                 return fileHandler.escapeSpecialChars(data.toString());
+            } else if (data instanceof Date) {
+                // Handle Date objects by converting to timestamp
+                Date date = (Date) data;
+                return "DATE:" + date.getTime();
             } else if (data instanceof List) {
                 List<?> list = (List<?>) data;
                 List<String> serializedItems = new ArrayList<>();
@@ -294,6 +330,15 @@ public class StorageManager implements IStorageProvider {
                 return (T) Double.valueOf(unescapedData);
             } else if (type == Boolean.class || type == boolean.class) {
                 return (T) Boolean.valueOf(unescapedData);
+            } else if (type == Date.class) {
+                // Handle Date objects by parsing timestamp
+                if (unescapedData.startsWith("DATE:")) {
+                    long timestamp = Long.parseLong(unescapedData.substring(5));
+                    return (T) new Date(timestamp);
+                } else {
+                    // Fallback for legacy format
+                    return (T) new Date(Long.parseLong(unescapedData));
+                }
             } else if (type == List.class) {
                 String[] items = data.split(Pattern.quote(Constants.RECORD_DELIMITER));
                 List<Object> list = new ArrayList<>();
@@ -393,12 +438,27 @@ public class StorageManager implements IStorageProvider {
      */
     private void initializeDirectoryStructure() {
         try {
+            // Core directories
             fileHandler.createDirectory(baseDirectory + "users");
             fileHandler.createDirectory(baseDirectory + "database");
             fileHandler.createDirectory(baseDirectory + "database/tables");
             fileHandler.createDirectory(baseDirectory + "indexes");
-            fileHandler.createDirectory(baseDirectory + "logs");
             fileHandler.createDirectory(baseDirectory + "temp");
+
+            // Log directories
+            fileHandler.createDirectory(baseDirectory + "logs");
+            fileHandler.createDirectory(baseDirectory + "logs/audit");
+            fileHandler.createDirectory(baseDirectory + "logs/transactions");
+
+            // Security directory
+            fileHandler.createDirectory(baseDirectory + "security");
+
+            // Configuration directory
+            fileHandler.createDirectory(baseDirectory + "config");
+
+            // General directory for uncategorized files
+            fileHandler.createDirectory(baseDirectory + "general");
+
         } catch (Exception e) {
             System.err.println("Error initializing directory structure: " + e.getMessage());
         }

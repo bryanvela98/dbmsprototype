@@ -152,7 +152,8 @@ public class Authentication {
 
         // Load from storage using correct method signature
         try {
-            User user = storageProvider.load(userId, User.class);
+            String userKey = "user_" + userId;
+            User user = storageProvider.load(userKey, User.class);
             if (user != null) {
                 userCache.put(userId, user);
             }
@@ -175,7 +176,8 @@ public class Authentication {
         }
 
         try {
-            boolean saved = storageProvider.save(user.getUserId(), user);
+            String userKey = "user_" + user.getUserId();
+            boolean saved = storageProvider.save(userKey, user);
             if (saved) {
                 userCache.put(user.getUserId(), user);
             }
@@ -194,7 +196,8 @@ public class Authentication {
      */
     public boolean deleteUser(String userId) {
         try {
-            boolean deleted = storageProvider.delete(userId);
+            String userKey = "user_" + userId;
+            boolean deleted = storageProvider.delete(userKey);
             if (deleted) {
                 userCache.remove(userId);
             }

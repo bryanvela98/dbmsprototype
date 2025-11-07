@@ -67,23 +67,6 @@ public class ConsoleUI {
         this.isLoggedIn = false;
         this.applicationRunning = false;
 
-        initializeUI();
-    }
-
-    /**
-     * Initializes the UI components.
-     */
-    private void initializeUI() {
-        setupScanner();
-        // Additional initialization can be added here
-    }
-
-    /**
-     * Sets up the scanner for user input.
-     */
-    private void setupScanner() {
-        // Scanner is already initialized in constructor
-        // This method can be used for additional scanner configuration
     }
 
     // Main Application Flow
@@ -249,9 +232,8 @@ public class ConsoleUI {
         }
 
         String email = readUserInput("Enter email (optional): ");
-
+        String securityQuestion = readUserInput("What is your favorite color?");
         try {
-            String securityQuestion = "What is your favorite color?"; // Simple default
             boolean success = authentication.registerUser(username, password, securityQuestion, email);
 
             if (success) {
@@ -1165,33 +1147,6 @@ public class ConsoleUI {
         displayUserInfo();
         displayDatabaseInfo();
         displayMenu();
-    }
-
-    /**
-     * Shows database menu.
-     */
-    private void showDatabaseMenu() {
-        printMessage("\n=== Database Menu ===");
-        printMessage("1. Create Database");
-        printMessage("2. Use Database");
-        printMessage("3. Show Databases");
-        printMessage("4. Create Table");
-        printMessage("5. Show Tables");
-        printMessage("6. Describe Table");
-        printMessage("7. Back to Main Menu");
-    }
-
-    /**
-     * Shows query menu.
-     */
-    private void showQueryMenu() {
-        printMessage("\n=== Query Menu ===");
-        printMessage("1. Insert Data");
-        printMessage("2. Select Data");
-        printMessage("3. Update Data");
-        printMessage("4. Delete Data");
-        printMessage("5. Direct Query");
-        printMessage("6. Back to Main Menu");
     }
 
     // Utility Methods

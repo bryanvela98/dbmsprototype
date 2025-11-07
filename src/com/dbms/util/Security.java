@@ -229,31 +229,6 @@ public class Security {
             return false;
         }
 
-        // Length check (8-128 characters)
-        if (password.length() < 8 || password.length() > 128) {
-            return false;
-        }
-
-        // Must contain at least one uppercase letter
-        if (!password.matches(".*[A-Z].*")) {
-            return false;
-        }
-
-        // Must contain at least one lowercase letter
-        if (!password.matches(".*[a-z].*")) {
-            return false;
-        }
-
-        // Must contain at least one digit
-        if (!password.matches(".*[0-9].*")) {
-            return false;
-        }
-
-        // Must contain at least one special character
-        if (!password.matches(".*[!@#$%^&*(),.?\":{}|<>].*")) {
-            return false;
-        }
-
         return true;
     }
 
