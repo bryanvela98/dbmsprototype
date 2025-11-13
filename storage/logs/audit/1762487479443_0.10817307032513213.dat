@@ -1,1 +1,0 @@
-{"timestamp":"2025-11-06 23:51:19","userId":"test","eventType":"QUERY_EXECUTED","successful":false,"details":"Query: CREATE TABLE USERS (ID INTEGER PRIMARY KEY, NAME VARCHAR(50), EMAIL STRING[D[D[D"}

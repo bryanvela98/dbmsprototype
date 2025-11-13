@@ -1,1 +1,0 @@
-{"timestamp":"2025-11-07 00:02:06","userId":"test_user","eventType":"QUERY_EXECUTED","successful":true,"details":"Query: CREATE TABLE USERS (ID INTEGER PRIMARY KEY, NAME STRING, EMAIL TEXT)"}
