@@ -3,7 +3,6 @@
 A comprehensive, file-based Database Management System (DBMS) prototype built in Java, implementing core database functionalities including SQL query processing, transaction management, indexing, user authentication, and concurrency control.
 
 **Author:** Bryan Vela  
-**Course:** CSCI5408 Data Management, Warehousing & Analytics  
 **Version:** 1.0.0
 
 ##  Features
